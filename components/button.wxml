@@ -1,0 +1,59 @@
+<!-- ============================================================
+     button.wxml — 按钮的五个档位
+     样式全部在 styles/mp.wxss，本文件只演示用法
+
+     规则（tokens.json → touch / color）
+       主操作一屏只放一个，用 primary
+       88rpx 是最小可点高度，不要再压
+       卡片内部的次级操作才用 btn--sm（64rpx）
+       禁用态不要用透明度假装，直接 btn--disabled
+     ============================================================ -->
+
+<view class="page-body">
+
+  <!-- 1. 主操作：一屏一个，放在拇指够得到的位置 -->
+  <button class="btn btn--primary btn--block" bindtap="onSubmit">
+    保存
+  </button>
+
+  <!-- 2. 次操作：淡紫底，视觉重量低于主操作 -->
+  <button class="btn btn--ghost btn--block mt-sm" bindtap="onPreview">
+    预览效果
+  </button>
+
+  <!-- 3. 线框：用于并列的第二选择，不与主操作抢焦点 -->
+  <button class="btn btn--line btn--block mt-sm" bindtap="onCancel">
+    取消
+  </button>
+
+  <!-- 4. 文字按钮：只用于「跳过」「查看全部」这类不重要的动作 -->
+  <view class="row row--center mt-sm">
+    <button class="btn btn--text" bindtap="onSkip">跳过</button>
+  </view>
+
+  <!-- 5. 禁用 / 加载：加载中把文字换成状态，别让按钮消失 -->
+  <button class="btn btn--primary btn--block mt-md" disabled="{{ !formReady }}">
+    {{ submitting ? '保存中…' : '保存' }}
+  </button>
+
+  <!-- 6. 卡片内次级操作：64rpx，只出现在右侧，不承担主流程 -->
+  <view class="card mt-md">
+    <view class="row row--between">
+      <view class="flex-1">
+        <view class="card__title">待办事项</view>
+        <view class="card__desc">今天还有 3 项没处理</view>
+      </view>
+      <button class="btn btn--ghost btn--sm" bindtap="onOpen">查看</button>
+    </view>
+  </view>
+
+</view>
+
+<!--
+规范对照
+  高度   88rpx（--h-control）/ 次级 64rpx（--h-control-sm）
+  圆角   24rpx（--r-base）/ 次级 16rpx（--r-sm）
+  字号   30rpx 主按钮文字
+  配色   主操作 #6669FF；次级 #F0F0FF 底 + #6669FF 字
+  反馈   :active 时压到 0.99，无反馈会像网页
+-->

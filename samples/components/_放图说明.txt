@@ -1,0 +1,8 @@
+把墨刀小程序组件截图放到这个目录，然后跑：
+
+  python scripts/calibrate.py samples/components/ --write
+
+截图要求：
+- 移动端原型画布（375pt 或 750px 宽），不要缩放
+- PNG，不要 JPEG（JPEG 压缩会让色值失真，取色不准）
+- 一屏一个组件族，别把整页缩成一张

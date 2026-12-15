@@ -1,0 +1,43 @@
+<!-- ============================================================
+     tabbar.wxml — 自定义 tabBar
+
+     为什么不用原生 tabBar：
+       原生不能做中间凸起按钮、不能做角标动画、不能按登录态换项。
+     代价是必须自己处理三件事：
+       1. 底部安全区（env(safe-area-inset-bottom)）
+       2. 页面底部留占位，否则最后一个卡片被遮住
+       3. 切换时的状态管理
+
+     图标用图片，不要用 emoji（emoji 在 Android 上字重不一致，一眼廉价）
+     ============================================================ -->
+
+<view class="page">
+  <view class="page-body">
+    <view class="card">当前页：{{ currentTabName }}</view>
+  </view>
+
+  <!-- 占位：高度必须和 tabbar 一致，否则内容被压 -->
+  <view class="tabbar-placeholder"></view>
+
+  <view class="tabbar">
+    <view
+      class="tabbar__item {{ current === item.key ? 'tabbar__item--active' : '' }}"
+      wx:for="{{ tabs }}"
+      wx:key="key"
+      data-key="{{ item.key }}"
+      bindtap="onSwitch"
+    >
+      <image class="tabbar__icon" src="{{ current === item.key ? item.iconActive : item.icon }}" />
+      <text>{{ item.label }}</text>
+    </view>
+  </view>
+</view>
+
+<!--
+规范对照
+  tabbar 高  88rpx（--h-control）+ 安全区
+  字号       22rpx（tabbar 文字属于 UI 文案，允许低于正文下限）
+  选中色     #6669FF
+  未选中     #898888（--t-4）
+  图标       44rpx，与文字间距 8rpx
+-->

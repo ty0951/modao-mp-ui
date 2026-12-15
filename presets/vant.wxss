@@ -1,0 +1,130 @@
+/* ============================================================
+ * presets/vant.wxss — Vant Weapp 主题覆盖
+ *
+ * 变量名来源：@vant/weapp@1.11.7 的 lib 目录下所有 wxss，
+ *   从 `var(--变量名, 默认值)` 里逐条抓出来的真名。
+ *   注意包名：`vant-weapp` 是 2020 年停更的旧包（0.5.29），
+ *   正确包名是 `@vant/weapp`。
+ *
+ * ⚠️ 和 TDesign / WeUI 最大的不同：Vant 没有全局变量。
+ *
+ *   TDesign 有 --td-text-color-primary 这种一处改、全站生效的变量。
+ *   Vant 是「每个组件一套自己的变量」——底色叫 --cell-background-color，
+ *   字号叫 --cell-font-size，全带上组件前缀，共 474 个。
+ *   所以下面只能挑「视觉上最显眼的那批」逐个覆盖，不可能全覆盖。
+ *
+ * ⚠️ 单位是 px，不是 rpx。
+ *   Vant 内部就是按 px 设计的（默认 44px 高、14px 字），
+ *   把 rpx 塞进它的 height 会和它自己的 calc 打架。所以本文件统一 px：
+ *   1px = 2rpx（375 逻辑宽下），我们的 88rpx = 44px、28rpx = 14px。
+ *
+ * 用法（app.wxss）：
+ *   @import "/presets/vant.wxss";
+ *   （Vant 组件样式由 npm 构建自动引入，不需要 @import 它的 wxss，
+ *     但本文件要写在 app.wxss 里、且放在你自己的基础样式之后）
+ * ============================================================ */
+
+page {
+  /* ==========================================================
+   * 一、品牌色：Vant 最坑的地方
+   *
+   * 它的默认主色不统一：
+   *   按钮   主色 = #07c160（绿）
+   *   tabBar 选中 = #1989fa（蓝）
+   *   开关 / 单选 / 复选 / 标签 = #1989fa
+   *
+   * 只改按钮那三个变量，会得到「绿色按钮 + 蓝色 tabBar」这种拼盘。
+   * 下面把这些全列出来，一处一个不漏。
+   * ========================================================== */
+
+  --button-primary-background-color: #3b90ff;
+  --button-primary-border-color: #3b90ff;
+  --button-primary-color: #ffffff;          /* 主色按钮上的文字 */
+
+  --tabbar-item-active-color: #3b90ff;      /* 默认 #1989fa，必须单独改 */
+  --tabbar-item-text-color: #999999;
+  --tag-primary-color: #3b90ff;
+  --switch-on-background-color: #3b90ff;
+  --checkbox-checked-icon-color: #3b90ff;
+  --radio-checked-icon-color: #3b90ff;
+
+  /* ==========================================================
+   * 二、文字
+   * Vant 默认 #323233（偏灰的深色）；实测是 #101010。
+   * ========================================================== */
+
+  --cell-text-color: #101010;
+  --cell-label-color: #666666;              /* 左侧标签 */
+  --cell-value-color: #999999;              /* 右侧值 / 说明 */
+  --nav-bar-title-text-color: #101010;
+  --tab-active-text-color: #101010;         /* 顶部 tab 选中 */
+  --tab-text-color: #666666;
+  --field-input-text-color: #101010;
+  --field-label-color: #666666;
+  --field-placeholder-text-color: #aaaaaa;
+  --button-default-color: #101010;          /* 次要按钮文字 */
+
+  /* ==========================================================
+   * 三、背景与描边
+   * ========================================================== */
+
+  --cell-background-color: #ffffff;
+  --nav-bar-background-color: #ffffff;
+  --dialog-background-color: #ffffff;
+  --button-default-background-color: #ffffff;
+  --button-default-border-color: #bbbbbb;   /* 实测描边 6/10；嫌重可退到 #cccccc */
+  --divider-border-color: #e5e5e5;
+  --divider-text-color: #999999;
+  --sidebar-active-color: #f8f8f8;
+
+  /* ==========================================================
+   * 四、圆角（px，和库保持同一单位）
+   *
+   * Vant 默认 2px 非常方，实测两派：4px（锐派，9/10）与 10px（柔派，7/10）。
+   * 下面给锐派；柔派项目把 4px 换成 10px，卡片换成 12px。
+   * ========================================================== */
+
+  --button-border-radius: 4px;
+  --tag-border-radius: 4px;
+  --cell-group-inset-border-radius: 4px;    /* 默认 8px，太圆 */
+  --dialog-border-radius: 8px;
+  --popup-round-border-radius: 8px;         /* 默认 16px，弹层像球 */
+
+  /* ==========================================================
+   * 五、尺寸与字号
+   *
+   * 44px = 88rpx 是我们的最小可点热区；
+   * 单元格 52px = 104rpx（实测 cell_min_height）。
+   *   2 × 14px padding + 24px 行高 = 52px
+   * ========================================================== */
+
+  --button-default-height: 44px;
+  --button-normal-font-size: 14px;
+  --button-small-font-size: 12px;
+
+  --cell-font-size: 14px;
+  --cell-line-height: 24px;
+  --cell-vertical-padding: 14px;            /* 默认 10px（=44px 高），我们 52px */
+  --cell-horizontal-padding: 16px;          /* = 32rpx，与页面左右边距一致 */
+
+  --tabbar-height: 50px;                    /* = 100rpx，不含底部安全区 */
+  --nav-bar-height: 44px;                   /* = 88rpx */
+
+  /* ==========================================================
+   * 六、覆盖不到的地方（写清楚，免得你以为改完就齐了）
+   *
+   * 1. 单元格的分隔线颜色
+   *    Vant 里**没有** --cell-border-color 这个变量（我 grep 过，不存在）。
+   *    分隔线是编译进 wxss 的 #ebedf0，变量改不动。
+   *    要改只能用 custom-class 提到外部类，或者改 var.less 重新编译。
+   *
+   * 2. 图标
+   *    Vant 的 <van-icon> 自带图标字体，跟我们的 CSS mask 体系是两套。
+   *    混用没有技术问题，但同一屏里会出现「两种线宽」。
+   *    要么全用 Vant 图标，要么全用 presets 那套 mask，别一半一半。
+   *
+   * 3. 组件内部结构
+   *    变量只能改「颜色 / 圆角 / 尺寸」，改不了「哪个元素在哪」。
+   *    布局不满意就换组件或自己写，不要在变量上硬凑。
+   * ========================================================== */
+}

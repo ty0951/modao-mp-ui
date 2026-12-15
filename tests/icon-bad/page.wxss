@@ -1,0 +1,7 @@
+/* 正例：data URI 里的 # 已编码成 %23 */
+.icon-ok {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 2 12h3v9h6v-6h2v6h6v-9h3z' fill='#000'/%3E%3C/svg%3E");
+  width: 48rpx;
+  height: 48rpx;
+  background-color: currentColor;
+}

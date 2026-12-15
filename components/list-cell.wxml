@@ -1,0 +1,73 @@
+<!-- ============================================================
+     list-cell.wxml — 设置项 / 信息键值对列表
+
+     什么时候用 cell，什么时候用 card：
+       一行一个信息、可点击 → cell（设置页、详情页键值对）
+       一块内容有标题有描述 → card（内容列表、待办）
+     ============================================================ -->
+
+<view class="page">
+  <view class="navbar-custom">账号设置</view>
+
+  <view class="page-body">
+
+    <!-- ---------- 带头像的第一组：视觉重心最高 ---------- -->
+    <view class="list-group mt-sm">
+      <view class="cell" bindtap="onEditProfile" hover-class="card--hover">
+        <image class="avatar" src="{{ user.avatar }}" mode="aspectFill" />
+        <view class="flex-1 ml-sm">
+          <view class="body">{{ user.name }}</view>
+          <view class="caption mt-xs">{{ user.phoneMasked }}</view>
+        </view>
+        <view class="cell__arrow"></view>
+      </view>
+    </view>
+
+    <!-- ---------- 键值对组：右值用灰，不要加粗 ---------- -->
+    <view class="list-group mt-sm">
+      <view class="cell" bindtap="onEditNickname">
+        <view class="cell__label">昵称</view>
+        <view class="cell__value">{{ user.nickname }}</view>
+        <view class="cell__arrow"></view>
+      </view>
+      <view class="cell" bindtap="onEditSchool">
+        <view class="cell__label">学校</view>
+        <view class="cell__value ellipsis">{{ user.school }}</view>
+        <view class="cell__arrow"></view>
+      </view>
+      <view class="cell">
+        <view class="cell__label">注册时间</view>
+        <view class="cell__value">{{ user.joinedAt }}</view>
+      </view>
+    </view>
+
+    <!-- ---------- 带状态标签的一组 ---------- -->
+    <view class="list-group mt-sm">
+      <view class="cell">
+        <view class="cell__label">实名认证</view>
+        <view class="tag tag--success">{{ user.verified ? '已认证' : '未认证' }}</view>
+      </view>
+      <view class="cell">
+        <view class="cell__label">当前套餐</view>
+        <view class="tag tag--neutral">{{ user.plan }}</view>
+      </view>
+    </view>
+
+    <!-- ---------- 危险操作单独一组，且放在最后 ---------- -->
+    <view class="list-group mt-sm mb-lg">
+      <view class="cell" bindtap="onLogout">
+        <view class="cell__label text-danger">退出登录</view>
+      </view>
+    </view>
+
+  </view>
+</view>
+
+<!--
+规范对照
+  行高   104rpx（--h-cell）
+  分割线 只在相邻行之间，最后一行去掉
+  右箭头 14rpx 两条边框旋转 45 度，不用图标文件
+  分组   组间距 24rpx（--s-sm），组内无缝
+  危险项 放最后一组，颜色用 #F53F3F，不加背景色
+-->

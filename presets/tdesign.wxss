@@ -1,0 +1,145 @@
+/* ============================================================
+ * presets/tdesign.wxss — TDesign 小程序主题覆盖
+ *
+ * 作用：把 TDesign 的默认值换成 tokens.json 的实测值，
+ *       让「组件库的现成组件」和「自己写的页面」看着是一套东西。
+ *
+ * 变量名来源：tdesign-miniprogram@1.18.0 的
+ *   miniprogram_dist/common/style/theme/_index.wxss / _light.wxss / _radius.wxss
+ *   逐条 grep 出来的真名，不是猜的。
+ *   想自查：到 node_modules/tdesign-miniprogram 目录下 grep '--td-' 即可
+ *   （写路径通配符时小心：CSS 注释里出现「星号+斜杠」会提前闭合注释，
+ *     后面整段变成无效 CSS，页面直接白给你看。本文件就踩过。）
+ *
+ * 用法（app.wxss，顺序不能反）：
+ *   @import "tdesign-miniprogram/theme/index.wxss";   ← 库自己的默认值
+ *   @import "/styles/mp.wxss";                        ← 本项目基础样式（--c-primary 等）
+ *   @import "/presets/tdesign.wxss";                  ← 本文件，必须在上面两者之后
+ *
+ *   原因：这些变量在库里已经定义过一遍，我们的规则要「后出现」才能盖掉它。
+ *   CSS 里同权重后写的赢，@import 顺序就是书写顺序。
+ *
+ * 换项目只改「一、品牌色」那一段，其余都是共性的。
+ * ============================================================ */
+
+page {
+  /* ==========================================================
+   * 一、品牌色
+   *
+   * ⚠️ 这里最容易踩：TDesign 有一层中转变量。
+   *
+   *   --td-brand-color      = var(--td-primary-color-7)
+   *   --td-primary-color-7  = var(--td-brand-color-7)     ← 真正的叶子
+   *
+   *   如果你写 --td-brand-color: #xxx，只有「用到 brand-color 的地方」变，
+   *   而 --td-primary-color-7 仍然指向老的 brand-color-7 ——
+   *   结果就是「按钮是新色、滑块和进度条是老色」，这种半新半旧特别难查。
+   *   所以必须改叶子 --td-brand-color-7，让上游自己跟着变。
+   *
+   * 10 档色阶由 presets/gen-palette.py 从主色算出来：
+   *   python presets/gen-palette.py 3B90FF --css
+   * 只改第 7 档也行，但悬停(8)、按下、浅底强调块(1-3)还是库自带的蓝，
+   * 页面看着就脏。整条换掉才干净。
+   * ========================================================== */
+
+  --td-brand-color-1: #f3f8ff;   /* 极浅底：选中行背景、轻微强调 */
+  --td-brand-color-2: #e4efff;
+  --td-brand-color-3: #c8e0ff;   /* 浅描边、标签边 */
+  --td-brand-color-4: #add0ff;
+  --td-brand-color-5: #89bcff;   /* 悬停 */
+  --td-brand-color-6: #66a8ff;
+  --td-brand-color-7: #3b90ff;   /* ← 主色，等于 tokens.color.brand.primary */
+  --td-brand-color-8: #2d6dc2;   /* 按下 */
+  --td-brand-color-9: #204e8a;
+  --td-brand-color-10: #15345c;
+
+  /* 保险：把中转层也显式补上。
+     为什么需要 —— TDesign 的主题变量整块包在
+     @media (prefers-color-scheme: light) 里。如果这个媒体查询没命中
+     （比如项目没开 darkmode 支持），库自己的变量链就不存在，
+     组件全部退回到源码里写死的兜底值 #0052d9，此时只改叶子变量等于没改。
+     补上这两行，有没有媒体查询都能生效。实测过：去掉主题块时，
+     不补这两行按钮仍是 #0052D9，补上之后才是 #3B90FF。 */
+  --td-primary-color-7: var(--td-brand-color-7);
+  --td-brand-color: var(--td-primary-color-7);
+
+  /* ==========================================================
+   * 二、文字
+   *
+   * TDesign 默认 --td-text-color-primary 是 rgba(0,0,0,.9) ≈ #1A1A1A，
+   * 实测 10/10 模板用的是 #101010。差 4% 亮度，单看没感觉，
+   * 但组件和自写页面并排时会出现「两种黑」。
+   * ========================================================== */
+
+  --td-text-color-primary: #101010;      /* 标题与正文（实测 10/10，993 次） */
+  --td-text-color-secondary: #333333;
+  --td-text-color-placeholder: #aaaaaa;
+  --td-text-color-disabled: #cccccc;
+  --td-text-color-anti: #ffffff;         /* 主色块上的反白 */
+
+  /* ==========================================================
+   * 三、背景
+   * 实测 10/10 模板纯白卡片 + 浅灰页面底，不用渐变。
+   * ========================================================== */
+
+  --td-bg-color-page: #f5f5f5;
+  --td-bg-color-container: #ffffff;
+  --td-bg-color-secondarycontainer: #f8f8f8;
+
+  /* ==========================================================
+   * 四、描边
+   * 实测 #BBBBBB 覆盖 6/10（55 次），是「看得见的分隔线」；
+   * 更浅的 #E5E5E5 用于卡片内分隔。
+   * ========================================================== */
+
+  --td-component-border: #bbbbbb;
+  --td-component-stroke: #e5e5e5;
+
+  /* ==========================================================
+   * 五、圆角
+   *
+   * 实测是双极点，不是单一主力：4px 覆盖 9/10、10px 覆盖 7/10。
+   * 同一屏只能选一档。下面默认给「锐派」。
+   *
+   * TDesign 默认：default 12rpx(6px) / small 6rpx(3px) / large 18rpx(9px)
+   * 我们改成：    default  8rpx(4px) / small 4rpx(2px) / large 16rpx(8px)
+   *
+   * 柔派项目（内容型、消费类、卡片为主）换成这三行：
+   *   --td-radius-small: 8rpx;
+   *   --td-radius-default: 20rpx;
+   *   --td-radius-large: 32rpx;
+   * ========================================================== */
+
+  --td-radius-small: 4rpx;
+  --td-radius-default: 8rpx;
+  --td-radius-large: 16rpx;
+  --td-radius-round: 1000rpx;   /* 胶囊：库默认 999px，等价，只是跟我们的写法统一 */
+
+  /* ==========================================================
+   * 六、字体与字号
+   *
+   * 字号这块 TDesign 和实测是一致的，不用改：
+   *   --td-font-size-body-medium: 28rpx  = 14px 正文（实测 10/10 第一）
+   *   --td-font-size-body-small:  24rpx  = 12px 辅助（实测 10/10）
+   * 写在这里是为了「以后库升级改默认值了，我们也不会被带偏」。
+   *
+   * 字体必须显式写：TDesign 默认栈里带 'Microsoft Yahei' 之类的兜底，
+   * 而实测 10 个模板全部用系统字体，不加载字体文件（中文字体包太大）。
+   * ========================================================== */
+
+  --td-font-family: -apple-system, 'PingFang SC', 'Helvetica Neue',
+                    'Microsoft YaHei', sans-serif;
+  --td-font-size-body-medium: 28rpx;
+  --td-font-size-body-small: 24rpx;
+
+  /* ==========================================================
+   * 七、间距
+   *
+   * TDesign 默认 spacer-1 = 24rpx、spacer-2 = 32rpx，本来就是 8 的倍数，
+   * 和我们的栅格对得上，不用动。
+   *
+   * 提醒一句：间距不是从样本学到的规律。100 页实测下来最大模板覆盖只有 3/10，
+   * 因为原型是鼠标拖的、本身没有栅格。「8 的倍数」是我们给项目的约束，
+   * 目的是让代码可控，不要说成「墨刀规范」。
+   * ========================================================== */
+}

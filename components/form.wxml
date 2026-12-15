@@ -1,0 +1,107 @@
+<!-- ============================================================
+     form.wxml — 表单页模板（输入 / 选择 / 开关 / 校验）
+
+     这套表单的三个关键决定：
+       1. 输入框聚焦时不加边框，只换底色 —— 加边框会让高度变 2px，整页跳
+       2. 错误提示出现在字段下方，不要用全局 toast 报错
+       3. 标签在上、输入在下（小程序竖屏，左右布局挤）
+     ============================================================ -->
+
+<view class="page">
+  <view class="navbar-custom">编辑资料</view>
+
+  <view class="page-body">
+
+    <!-- ---------- 文本输入 ---------- -->
+    <view class="form-item">
+      <view class="form-item__label">姓名</view>
+      <view class="field {{ focusKey === 'name' ? 'field--focus' : '' }} {{ errors.name ? 'field--error' : '' }}">
+        <input
+          class="flex-1"
+          value="{{ form.name }}"
+          placeholder="请输入真实姓名"
+          placeholder-class="field__placeholder"
+          data-key="name"
+          bindfocus="onFocus"
+          bindblur="onBlur"
+          bindinput="onInput"
+        />
+      </view>
+      <view class="field__error-text" wx:if="{{ errors.name }}">{{ errors.name }}</view>
+    </view>
+
+    <!-- ---------- 手机号：带前缀，不要用图标猜 ---------- -->
+    <view class="form-item">
+      <view class="form-item__label">手机号</view>
+      <view class="field {{ focusKey === 'phone' ? 'field--focus' : '' }} {{ errors.phone ? 'field--error' : '' }}">
+        <text class="text-3">+86</text>
+        <input
+          class="flex-1"
+          type="number"
+          maxlength="11"
+          value="{{ form.phone }}"
+          placeholder="11 位手机号"
+          placeholder-class="field__placeholder"
+          data-key="phone"
+          bindfocus="onFocus"
+          bindblur="onBlur"
+          bindinput="onInput"
+        />
+      </view>
+      <view class="field__error-text" wx:if="{{ errors.phone }}">{{ errors.phone }}</view>
+    </view>
+
+    <!-- ---------- 选择器：用 cell 形态，右侧显示当前值 + 箭头 ---------- -->
+    <view class="form-item">
+      <view class="form-item__label">所属校区</view>
+      <view class="card card--flat">
+        <picker mode="selector" range="{{ campusList }}" value="{{ campusIndex }}" bindchange="onCampusChange">
+          <view class="cell">
+            <view class="cell__label {{ form.campus ? '' : 'text-4' }}">
+              {{ form.campus || '请选择' }}
+            </view>
+            <view class="cell__arrow"></view>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- ---------- 开关：多个开关要包在一张卡里，别一个个散着放 ---------- -->
+    <view class="form-item">
+      <view class="form-item__label">通知设置</view>
+      <view class="card card--flat">
+        <view class="switch-row">
+          <view class="flex-1">
+            <view class="body">课程提醒</view>
+            <view class="caption mt-xs">上课前 30 分钟推送</view>
+          </view>
+          <switch checked="{{ form.remind }}" bindchange="onRemindChange" color="#6669FF" />
+        </view>
+        <view class="switch-row">
+          <view class="flex-1">
+            <view class="body">成绩通知</view>
+            <view class="caption mt-xs">出成绩后推送一次</view>
+          </view>
+          <switch checked="{{ form.scoreNotice }}" bindchange="onScoreChange" color="#6669FF" />
+        </view>
+      </view>
+    </view>
+
+    <!-- ---------- 提交区：底部留安全区 ---------- -->
+    <view class="form-actions safe-bottom">
+      <button class="btn btn--primary btn--block" bindtap="onSubmit" disabled="{{ submitting }}">
+        {{ submitting ? '保存中…' : '保存' }}
+      </button>
+    </view>
+
+  </view>
+</view>
+
+<!--
+规范对照
+  字段间距  32rpx（--s-md）
+  标签字号  26rpx 灰（--t-2），属于辅助信息允许低于正文下限
+  输入高度  88rpx（--h-control），圆角 24rpx
+  错误色    #F53F3F，出现在字段正下方
+  卡片      card--flat：无阴影 + 1px 描边，表单里更稳
+-->

@@ -1,0 +1,78 @@
+<!-- ============================================================
+     card-list.wxml — 内容卡片列表页（最常用的一种页面）
+
+     结构顺序：标题区 → 列表 → 空态 / 骨架屏 → 底部主操作
+     不要一上来就堆卡片，先给一行上下文（共几条、更新时间）
+     ============================================================ -->
+
+<view class="page">
+  <!-- 自定义导航栏：右边 174rpx 是微信胶囊的，抢不得 -->
+  <view class="navbar-custom">{{ pageTitle }}</view>
+
+  <view class="page-body mt-sm">
+
+    <!-- ---------- 标题区：一屏只留一个视觉重心 ---------- -->
+    <view class="h2">共 {{ list.length }} 项</view>
+    <view class="caption mt-xs mb-md">最近更新 {{ updatedAt }}</view>
+
+    <!-- ---------- 卡片列表 ---------- -->
+    <view
+      class="card"
+      wx:for="{{ list }}"
+      wx:key="id"
+      bindtap="onCardTap"
+      data-id="{{ item.id }}"
+      hover-class="card--hover"
+    >
+      <!-- 标题行：主信息在左，状态标签在右 -->
+      <view class="row row--top row--between">
+        <view class="card__title flex-1 ellipsis">{{ item.title }}</view>
+        <view class="tag {{ item.status === 'done' ? 'tag--success' : 'tag--warning' }}">
+          {{ item.statusText }}
+        </view>
+      </view>
+
+      <!-- 描述：次级信息，色阶降一档，最多两行 -->
+      <view class="card__desc ellipsis-2 mt-xs">{{ item.desc }}</view>
+
+      <!-- 底部元信息：时间在左，操作在右 -->
+      <view class="card__footer">
+        <text class="caption">{{ item.time }}</text>
+        <button class="btn btn--ghost btn--sm" catchtap="onDetail" data-id="{{ item.id }}">
+          查看
+        </button>
+      </view>
+    </view>
+
+    <!-- ---------- 空态：给明确下一步，不要只写「暂无数据」 ---------- -->
+    <view class="empty" wx:if="{{ !loading && !list.length }}">
+      <view class="empty__title">还没有内容</view>
+      <view class="empty__desc">点下方按钮新建第一条</view>
+      <view class="empty__desc">也可以从模板批量导入</view>
+    </view>
+
+    <!-- ---------- 骨架屏：加载时占位，避免内容跳变 ---------- -->
+    <block wx:if="{{ loading }}">
+      <view class="card" wx:for="{{ [1, 2, 3] }}" wx:key="*this">
+        <view class="skeleton__line skeleton__line--title"></view>
+        <view class="skeleton__line skeleton__line--wide"></view>
+      </view>
+    </block>
+
+  </view>
+
+  <!-- ---------- 主操作：固定底部，避开安全区 ---------- -->
+  <view class="safe-bottom mt-md">
+    <button class="btn btn--primary btn--block" bindtap="onCreate">新建</button>
+  </view>
+</view>
+
+<!--
+规范对照
+  卡片内边距   32rpx（--s-md）
+  卡片间距     24rpx（--s-sm，由 .card + .card 自动给）
+  标题字号     32rpx / 描述 26rpx / 时间 24rpx
+  圆角         卡片与按钮同为 24rpx，不混档
+  主色用量     一屏最多两处：状态标签 + 主按钮
+  注意         卡片里的「查看」用 catchtap，否则会同时触发整卡点击
+-->

@@ -1,0 +1,9 @@
+<!-- ============================================================
+     bad-sample.wxml — 阴性对照样本（故意违规，禁止用于生产）
+     期望：dangling_class 报出 no-such-class 与 typo-class
+     ============================================================ -->
+
+<view class="card no-such-class">
+  <view class="card__title typo-class">标题</view>
+  <view class="caption">正常类名不应报警</view>
+</view>

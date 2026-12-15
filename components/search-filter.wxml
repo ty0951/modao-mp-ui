@@ -1,0 +1,74 @@
+<!-- ============================================================
+     search-filter.wxml — 搜索 + 筛选胶囊
+
+     两个细节决定这个页面像不像专业产品：
+       1. 搜索框用胶囊圆角、浅底、无边框 —— 有边框会显得重
+       2. 筛选胶囊横向可滚动，且选中态只换底色不换字号（换字号会抖动）
+     ============================================================ -->
+
+<view class="page">
+  <view class="navbar-custom">课程库</view>
+
+  <view class="page-body mt-sm">
+
+    <!-- ---------- 搜索框：真搜索用 input，别用假占位骗点击 ---------- -->
+    <view class="search">
+      <image class="icon mr-xs" src="/assets/icons/search.png" mode="aspectFit" />
+      <input
+        class="flex-1"
+        value="{{ keyword }}"
+        placeholder="搜索课程名称"
+        placeholder-class="field__placeholder"
+        confirm-type="search"
+        bindinput="onKeyword"
+        bindconfirm="onSearch"
+      />
+    </view>
+
+    <!-- ---------- 筛选胶囊：横向滚动，不换行 ---------- -->
+    <scroll-view class="mt-sm" scroll-x enable-flex>
+      <view class="chips">
+        <view
+          class="chip {{ activeFilter === item.key ? 'chip--active' : '' }}"
+          wx:for="{{ filters }}"
+          wx:key="key"
+          data-key="{{ item.key }}"
+          bindtap="onFilterTap"
+        >
+          {{ item.label }}
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- ---------- 结果计数：让用户知道筛选生效了 ---------- -->
+    <view class="caption mt-sm mb-sm">找到 {{ total }} 门课程</view>
+
+    <!-- ---------- 结果列表：两列卡片 ---------- -->
+    <view class="list-group" wx:if="{{ total }}">
+      <view class="cell" wx:for="{{ results }}" wx:key="id" bindtap="onCourseTap" data-id="{{ item.id }}">
+        <image class="avatar" src="{{ item.cover }}" mode="aspectFill" />
+        <view class="flex-1 ml-sm">
+          <view class="body ellipsis">{{ item.title }}</view>
+          <view class="caption mt-xs">{{ item.teacher }} · {{ item.lessons }} 课时</view>
+        </view>
+        <view class="cell__arrow"></view>
+      </view>
+    </view>
+
+    <!-- ---------- 搜不到时给替代方案，不要只说「无结果」 ---------- -->
+    <view class="empty" wx:else>
+      <view class="empty__title">没有匹配的课程</view>
+      <view class="empty__desc">换个关键词试试</view>
+      <view class="empty__desc">或者把筛选条件放宽</view>
+    </view>
+
+  </view>
+</view>
+
+<!--
+规范对照
+  搜索框高   64rpx（--h-control-sm），胶囊圆角 1000rpx
+  胶囊高     56rpx，字号 26rpx，选中底 #F0F0FF
+  列表行     复用 cell（104rpx）
+  空态       必须给下一步建议，不能只写「暂无数据」
+-->

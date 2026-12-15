@@ -1,0 +1,877 @@
+/* ============================================================
+ * mp.wxss — 墨刀小程序基础样式（v0.5.0）
+ *
+ * 唯一数值来源：tokens.json
+ * v0.4.0：样本扩到 10 个模板 / 8 个行业 / 100 页，
+ * 色板、字阶、行高、圆角、阴影全部按实测重算；间距明确标为项目约定（实测无共识）。
+ * v0.5.0：补图标体系（14 页 / 282 个 svg 实测）—— CSS mask + currentColor 实现单色矢量，
+ * 尺寸四档、颜色四类、动画只作用于容器。
+ *
+ * 用法：在 app.wxss 顶部 @import "/styles/mp.wxss";
+ *
+ * 单位速记
+ *   750 设计稿 1px = 1rpx（设计稿量多少写多少）
+ *   375pt 截图 / CSS px 1pt = 2rpx
+ *   所以：8pt 栅格 = 16rpx，14px 正文 = 28rpx，4px 圆角 = 8rpx
+ * ============================================================ */
+
+page {
+  /* ---------- 主色（品牌层：换项目先改这四行）---------- */
+  --c-primary: #3b90ff;
+  --c-primary-pressed: #2e74cc;
+  --c-primary-soft: #eaf3ff;
+
+  /* ---------- 功能色 ---------- */
+  --c-success: #4aca29;
+  --c-warning: #ff9800;
+  --c-danger: #f41b1b;
+
+  /* ---------- 中性色（实测：10/10 模板纯白底，描边 #BBBBBB 6/10）---------- */
+  --c-bg: #ffffff;
+  --c-surface: #f8f8f8;
+  --c-surface-alt: #f5f5f5;
+  --c-border: #bbbbbb;
+  --c-border-light: #cccccc;
+  --c-divider: #e5e5e5;
+
+  /* ---------- 文字五级灰阶（实测：主文字 #101010 覆盖 10/10）---------- */
+  --t-1: #101010;
+  --t-2: #333333;
+  --t-3: #666666;
+  --t-4: #999999;
+  --t-5: #aaaaaa;
+  --t-inverse: #ffffff;
+
+  /* ---------- 圆角（实测双极点：4px 9/10、10px 7/10，同屏只选一档）---------- */
+  --r-xs: 4rpx;
+  --r-sharp: 8rpx;   /* 4px 锐派：工具/政务/商城 */
+  --r-sm: 8rpx;
+  --r-base: 8rpx;
+  --r-soft: 20rpx;   /* 10px 柔派：内容/服务/消费 */
+  --r-md: 16rpx;
+  --r-lg: 40rpx;
+  --r-xl: 32rpx;
+  --r-pill: 1000rpx;
+
+  /* ---------- 间距（8rpx 的倍数）---------- */
+  --s-xxs: 8rpx;
+  --s-xs: 16rpx;
+  --s-sm: 24rpx;
+  --s-md: 32rpx;
+  --s-lg: 40rpx;
+  --s-xl: 48rpx;
+  --s-xxl: 64rpx;
+  --s-xxxl: 80rpx;
+
+  /* ---------- 阴影（实测：100 页里 75 页完全不用阴影）---------- */
+  --sh-card: 0 4rpx 12rpx rgba(0, 0, 0, 0.12);
+  --sh-card-soft: 0 0 20rpx #d2d4d9;
+  --sh-raised: 0 8rpx 24rpx rgba(0, 0, 0, 0.15);
+
+  /* ---------- 图标尺寸（实测 282 个 svg 的渲染尺寸，主力 24-25px）---------- */
+  --icon-hero: 64rpx;    /* 32px 空状态大图标（经验值，样本未覆盖） */
+  --icon-md: 48rpx;      /* 24px 主力档：列表头、tabBar、功能入口 */
+  --icon-sm: 32rpx;      /* 16px 次级：行内按钮、角标旁 */
+  --icon-inline: 24rpx;  /* 12px 行内：与正文同排、箭头、勾选 */
+
+  /* ---------- 尺寸 ---------- */
+  --h-control: 88rpx; /* 44px，最小可点 */
+  --h-control-sm: 64rpx;
+  --h-cell: 104rpx;
+
+  /* ---------- 字体（实测三个模板都用系统字体，不加载字体文件）---------- */
+  --f-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+}
+
+/* ============================================================
+ * 一、页面骨架
+ * ============================================================ */
+
+.page {
+  min-height: 100vh;
+  background: var(--c-surface); /* 卡片要浮在浅底上，纯白底会把白卡吞掉 */
+  font-family: var(--f-family);
+  color: var(--t-1);
+  font-size: 28rpx; /* 正文下限，别改小 */
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+/* 页面左右统一留白，全站只此一处定义 */
+.page-body {
+  padding: 0 var(--s-md);
+}
+
+/* 底部安全区：iPhone 横条会压住固定按钮 */
+.safe-bottom {
+  padding-bottom: calc(var(--s-sm) + env(safe-area-inset-bottom));
+}
+
+/* 自定义导航栏：右留 174rpx 给微信胶囊，这是硬约束 */
+.navbar-custom {
+  height: var(--h-control);
+  padding-right: 174rpx;
+  display: flex;
+  align-items: center;
+  background: var(--c-bg);
+  font-size: 36rpx;
+  font-weight: 600;
+  color: var(--t-1);
+}
+
+/* ============================================================
+ * 二、布局工具类
+ * 页面里需要排版时用这些类，不要在 wxml 里写 style="..."
+ * 好处：间距仍然受规范约束，审查脚本能看见
+ * ============================================================ */
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.row--top {
+  align-items: flex-start;
+}
+
+.row--between {
+  justify-content: space-between;
+}
+
+.row--center {
+  justify-content: center;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+}
+
+.flex-1 {
+  flex: 1;
+  min-width: 0; /* 防止长文本把 flex 撑破，小程序里很常见 */
+}
+
+.gap-xxs { gap: var(--s-xxs); }
+.gap-xs  { gap: var(--s-xs); }
+.gap-sm  { gap: var(--s-sm); }
+.gap-md  { gap: var(--s-md); }
+
+.mt-xs { margin-top: var(--s-xs); }
+.mt-sm { margin-top: var(--s-sm); }
+.mt-md { margin-top: var(--s-md); }
+.mt-lg { margin-top: var(--s-lg); }
+
+.ml-xxs { margin-left: var(--s-xxs); }
+.ml-xs { margin-left: var(--s-xs); }
+.ml-sm { margin-left: var(--s-sm); }
+.ml-md { margin-left: var(--s-md); }
+
+.mr-xxs { margin-right: var(--s-xxs); }
+.mr-xs { margin-right: var(--s-xs); }
+.mr-sm { margin-right: var(--s-sm); }
+
+.mb-xs { margin-bottom: var(--s-xs); }
+.mb-sm { margin-bottom: var(--s-sm); }
+.mb-md { margin-bottom: var(--s-md); }
+.mb-lg { margin-bottom: var(--s-lg); }
+
+/* ============================================================
+ * 三、文本层级
+ * 只用 tokens.typography.scale_rpx 里的档位
+ * ============================================================ */
+
+.display {
+  font-size: 56rpx;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.h1 {
+  font-size: 40rpx;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.h2 {
+  font-size: 36rpx;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.h3 {
+  font-size: 32rpx;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.body {
+  font-size: 28rpx;
+  color: var(--t-1);
+}
+
+.body-sm {
+  font-size: 26rpx;
+  color: var(--t-2);
+}
+
+.caption {
+  font-size: 24rpx;
+  color: var(--t-4);
+}
+
+.micro {
+  font-size: 20rpx;
+  line-height: 1.2;
+}
+
+.text-1 { color: var(--t-1); }
+.text-2 { color: var(--t-2); }
+.text-3 { color: var(--t-3); }
+.text-4 { color: var(--t-4); }
+
+.text-strong { font-weight: 600; }
+.text-medium { font-weight: 500; }
+
+.text-primary { color: var(--c-primary); }
+.text-danger { color: var(--c-danger); }
+.text-success { color: var(--c-success); }
+.text-warning { color: var(--c-warning); }
+
+/* 单行省略：列表里最常用，三行一起写才有效 */
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 两行省略 */
+.ellipsis-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* ============================================================
+ * 四、卡片
+ * ============================================================ */
+
+.card {
+  background: var(--c-bg);
+  border-radius: var(--r-base);
+  padding: var(--s-md);
+  box-shadow: var(--sh-card);
+}
+
+/* 按压缩反馈：有反馈才像原生，没反馈像网页 */
+.card--hover {
+  background: var(--c-surface-alt);
+  transform: scale(0.995);
+}
+
+.card--flat {
+  box-shadow: none;
+  border: 1px solid var(--c-border);
+}
+
+.card--surface {
+  background: var(--c-surface);
+  box-shadow: none;
+}
+
+.card + .card {
+  margin-top: var(--s-sm);
+}
+
+.card__title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--t-1);
+  line-height: 1.4;
+}
+
+.card__desc {
+  font-size: 26rpx;
+  color: var(--t-3);
+  line-height: 1.6;
+}
+
+.card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--s-sm);
+  padding-top: var(--s-sm);
+  border-top: 1px solid var(--c-divider);
+}
+
+/* ============================================================
+ * 五、按钮
+ * 小程序 button 自带边框和背景，必须先清掉 ::after
+ * ============================================================ */
+
+.btn {
+  height: var(--h-control);
+  line-height: var(--h-control);
+  border-radius: var(--r-base);
+  font-size: 32rpx;
+  font-weight: 500;
+  text-align: center;
+  padding: 0 var(--s-lg);
+  border: none;
+  box-sizing: border-box;
+  transition: opacity 0.15s, transform 0.1s;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn--primary {
+  background: var(--c-primary);
+  color: var(--t-inverse);
+}
+
+.btn--primary:active {
+  background: var(--c-primary-pressed);
+  transform: scale(0.99);
+}
+
+.btn--ghost {
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+}
+
+.btn--ghost:active {
+  opacity: 0.85;
+}
+
+.btn--line {
+  background: transparent;
+  color: var(--t-1);
+  border: 1px solid var(--c-border);
+}
+
+.btn--text {
+  background: transparent;
+  color: var(--c-primary);
+  padding: 0 var(--s-xs);
+}
+
+.btn--disabled,
+.btn[disabled] {
+  background: var(--c-surface);
+  color: var(--t-4);
+}
+
+.btn--block {
+  width: 100%;
+  display: block;
+}
+
+/* 次级操作：仅用于卡片内部，不单独承担主操作 */
+.btn--sm {
+  height: var(--h-control-sm);
+  line-height: var(--h-control-sm);
+  font-size: 26rpx;
+  padding: 0 var(--s-sm);
+  border-radius: var(--r-sm);
+}
+
+/* ============================================================
+ * 六、列表 / 单元格
+ * ============================================================ */
+
+.cell {
+  display: flex;
+  align-items: center;
+  min-height: var(--h-cell);
+  padding: var(--s-sm) 0;
+  border-bottom: 1px solid var(--c-divider);
+}
+
+.cell:last-child {
+  border-bottom: none;
+}
+
+.cell__label {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  color: var(--t-1);
+}
+
+.cell__value {
+  font-size: 26rpx;
+  color: var(--t-3);
+  margin-right: var(--s-xs);
+  max-width: 420rpx; /* 长校名/长地址截断，避免把箭头挤出去 */
+}
+
+/* 右箭头：用两条边框旋转，不用图标字体，省一个资源 */
+.cell__arrow {
+  width: 14rpx;
+  height: 14rpx;
+  border-right: 2px solid var(--t-4);
+  border-bottom: 2px solid var(--t-4);
+  transform: rotate(-45deg);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+ * 七、表单
+ * 输入框聚焦时不要加边框：边框会让高度变化 2px，整页跳动
+ * 改用底色 + 内阴影描边，高度不变
+ * ============================================================ */
+
+.field {
+  height: var(--h-control);
+  background: var(--c-surface);
+  border-radius: var(--r-base);
+  padding: 0 var(--s-sm);
+  display: flex;
+  align-items: center;
+  font-size: 28rpx;
+  color: var(--t-1);
+  box-sizing: border-box;
+  border: 1px solid transparent; /* 占位，避免聚焦时尺寸跳变 */
+}
+
+.field--focus {
+  background: var(--c-bg);
+  border-color: var(--c-primary);
+}
+
+.field--error {
+  background: var(--c-bg);
+  border-color: var(--c-danger);
+}
+
+.field__placeholder {
+  color: var(--t-4);
+}
+
+.field__error-text {
+  margin-top: var(--s-xs);
+  font-size: 24rpx;
+  color: var(--c-danger);
+}
+
+.form-item {
+  margin-bottom: var(--s-md);
+}
+
+.form-item__label {
+  font-size: 26rpx;
+  color: var(--t-2);
+  margin-bottom: var(--s-xs);
+}
+
+/* 开关行 */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--h-control);
+  border-bottom: 1px solid var(--c-divider);
+}
+
+.switch-row:last-child {
+  border-bottom: none;
+}
+
+/* ============================================================
+ * 八、标签 / 徽标
+ * ============================================================ */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 40rpx;
+  padding: 0 var(--s-xs);
+  border-radius: var(--r-sm);
+  font-size: 20rpx;
+  line-height: 1;
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+}
+
+.tag--success {
+  background: rgba(74, 202, 41, 0.1);
+  color: var(--c-success);
+}
+
+.tag--warning {
+  background: rgba(255, 152, 0, 0.1);
+  color: var(--c-warning);
+}
+
+.tag--danger {
+  background: rgba(244, 27, 27, 0.1);
+  color: var(--c-danger);
+}
+
+.tag--neutral {
+  background: var(--c-surface);
+  color: var(--t-3);
+}
+
+/* 数字角标：压在图标右上角 */
+.badge {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 var(--s-xxs);
+  border-radius: var(--r-pill);
+  background: var(--c-danger);
+  color: var(--t-inverse);
+  font-size: 20rpx;
+  line-height: 32rpx;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* ============================================================
+ * 九、头像
+ * ============================================================ */
+
+.avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.avatar--sm {
+  width: 64rpx;
+  height: 64rpx;
+}
+
+.avatar--lg {
+  width: 112rpx;
+  height: 112rpx;
+}
+
+/* ============================================================
+ * 十、搜索框
+ * ============================================================ */
+
+.search {
+  height: var(--h-control-sm);
+  background: var(--c-surface);
+  border-radius: var(--r-pill);
+  padding: 0 var(--s-sm);
+  display: flex;
+  align-items: center;
+  font-size: 26rpx;
+  color: var(--t-4);
+}
+
+/* ============================================================
+ * 十一、空态 / 骨架屏
+ * 空态给引导，骨架屏给等待感，两者都不能留一片白
+ * ============================================================ */
+
+.empty {
+  padding: var(--s-xxxl) var(--s-md);
+  text-align: center;
+}
+
+.empty__title {
+  font-size: 28rpx;
+  color: var(--t-2);
+  margin-bottom: var(--s-xxs);
+}
+
+.empty__desc {
+  font-size: 24rpx;
+  color: var(--t-4);
+  line-height: 1.6;
+}
+
+.skeleton {
+  background: var(--c-surface);
+  border-radius: var(--r-sm);
+}
+
+.skeleton__line {
+  height: 26rpx;
+  background: var(--c-surface);
+  border-radius: var(--r-sm);
+  margin-top: var(--s-xs);
+}
+
+.skeleton__line--title {
+  height: 34rpx;
+  width: 40%;
+  margin-top: 0;
+}
+
+.skeleton__line--wide {
+  width: 80%;
+}
+
+/* ============================================================
+ * 十二、弹窗（居中对话框 + 底部弹层）
+ * 注意：涉及 map/video/canvas 时普通 view 盖不住，要换 cover-view
+ * ============================================================ */
+
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1000;
+}
+
+.dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 560rpx;
+  background: var(--c-bg);
+  border-radius: var(--r-md);
+  padding: var(--s-lg) var(--s-md) var(--s-md);
+  z-index: 1001;
+  box-sizing: border-box;
+}
+
+.dialog__title {
+  font-size: 36rpx;
+  font-weight: 600;
+  text-align: center;
+  color: var(--t-1);
+}
+
+.dialog__body {
+  margin-top: var(--s-sm);
+  font-size: 28rpx;
+  color: var(--t-2);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.dialog__actions {
+  display: flex;
+  gap: var(--s-sm);
+  margin-top: var(--s-lg);
+}
+
+.dialog__actions .btn {
+  flex: 1;
+}
+
+/* 底部弹层：顶角用大圆角，底部贴安全区 */
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--c-bg);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  padding: var(--s-md);
+  padding-bottom: calc(var(--s-md) + env(safe-area-inset-bottom));
+  z-index: 1001;
+  box-sizing: border-box;
+}
+
+.sheet__title {
+  font-size: 32rpx;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: var(--s-sm);
+}
+
+.sheet__item {
+  height: var(--h-control);
+  line-height: var(--h-control);
+  text-align: center;
+  font-size: 28rpx;
+  color: var(--t-1);
+  border-bottom: 1px solid var(--c-divider);
+}
+
+.sheet__item--danger {
+  color: var(--c-danger);
+}
+
+/* ============================================================
+ * 十三、自定义 tabBar
+ * 必须自己处理安全区，否则 iPhone 横条压住图标
+ * ============================================================ */
+
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  background: var(--c-bg);
+  border-top: 1px solid var(--c-divider);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 900;
+  box-sizing: border-box;
+}
+
+.tabbar__item {
+  flex: 1;
+  height: var(--h-control);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-xxs);
+  font-size: 20rpx;
+  color: var(--t-4);
+}
+
+.tabbar__item--active {
+  color: var(--c-primary);
+}
+
+/* tabBar 占位：页面底部要留出同高空间，否则最后一个卡片被挡 */
+.tabbar-placeholder {
+  height: calc(var(--h-control) + env(safe-area-inset-bottom));
+}
+
+/* ============================================================
+ * 十四、轻提示
+ * ============================================================ */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 480rpx;
+  padding: var(--s-sm) var(--s-md);
+  border-radius: var(--r-base);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--t-inverse);
+  font-size: 26rpx;
+  line-height: 1.5;
+  text-align: center;
+  z-index: 1100;
+}
+
+/* ============================================================
+ * 十五、补充基础件
+ * 组件模板会用到，放在这里保持「样式只有一个来源」
+ * ============================================================ */
+
+/* 分组容器：把多个 cell 包成一张卡 */
+.list-group {
+  background: var(--c-bg);
+  border-radius: var(--r-base);
+  padding: 0 var(--s-md);
+  box-shadow: var(--sh-card);
+}
+
+.list-group + .list-group {
+  margin-top: var(--s-sm);
+}
+
+/* ============================================================
+ * 图标（v0.5.0）
+ *
+ * 实测：282 个 svg 里 fill 374 次 / stroke 126 次，主力尺寸 24-25px；
+ * 所有 fill 色值只落在 白 / 墨色 / 灰阶 / 品牌色 四类，没有杂色。
+ *
+ * 小程序不支持 <svg> 标签，所以底座用 CSS mask + background-color: currentColor：
+ *   图标颜色 = 父级 color，改色只改父级，天然全站同色调；
+ *   svg 源文件只需一份，不用为每个色值导一份图。
+ *
+ * 用法：
+ *   <view class="icon icon--md icon-search" />
+ *   <view class="row" style="color: var(--c-primary)">
+ *     <view class="icon icon--sm icon-scan" /><text>扫一扫</text>
+ *   </view>
+ *
+ * 图标本体（mask-image）由自己补，规则见 refs/icons.md 第三节
+ * ============================================================ */
+.icon {
+  display: inline-block;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex-shrink: 0;
+  vertical-align: middle;
+  background-color: currentColor;   /* 取父级 color，这是"同色调"的关键 */
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  -webkit-mask-size: 100% 100%;
+          mask-size: 100% 100%;
+}
+
+/* 尺寸四档，只用这四个，不自创 44rpx / 52rpx */
+.icon--hero   { width: var(--icon-hero);   height: var(--icon-hero); }
+.icon--md     { width: var(--icon-md);     height: var(--icon-md); }
+.icon--sm     { width: var(--icon-sm);     height: var(--icon-sm); }
+.icon--inline { width: var(--icon-inline); height: var(--icon-inline); }
+
+/* 颜色只有四种：不要给图标单独写 hex，用这四个类或直接继承父级 */
+.icon--main    { color: var(--t-1); }
+.icon--muted   { color: var(--t-4); }
+.icon--brand   { color: var(--c-primary); }
+.icon--inverse { color: var(--t-inverse); }
+
+/* 动画：只能作用在容器上 —— 小程序里 svg 内嵌的 <animate> 和 CSS 都不会跑。
+   复杂矢量动效用 lottie-miniprogram，别指望 SMIL。 */
+@keyframes icon-spin { to { transform: rotate(360deg); } }
+@keyframes icon-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+.icon--spin    { animation: icon-spin 0.8s linear infinite; }
+.icon--breathe { animation: icon-breathe 1.6s ease-in-out infinite; }
+
+/* 图标 + 文字：间隙固定 8rpx，不要手写 margin-left */
+.icon-text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-xxs);
+}
+
+.tabbar__icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+/* 分割线 */
+.divider {
+  height: 1px;
+  background: var(--c-divider);
+}
+
+/* 表单底部操作区：离内容再拉远一点，避免误触 */
+.form-actions {
+  margin-top: var(--s-xl);
+}
+
+/* 筛选胶囊：横向滚动的一排 */
+.chips {
+  display: flex;
+  gap: var(--s-xs);
+  white-space: nowrap;
+}
+
+.chip {
+  height: 56rpx;
+  line-height: 56rpx;
+  padding: 0 var(--s-sm);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  color: var(--t-2);
+  font-size: 26rpx;
+  flex-shrink: 0;
+}
+
+.chip--active {
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+  font-weight: 500;
+}

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>图标方案验证 — CSS mask + currentColor</title>
+<style>
+/* ============================================================
+ * 验证目标：styles/mp.wxss 里的 .icon 写法是否真能渲出图标
+ * 故意用和 wxss 完全一样的 mask 写法（含 # 编码成 %23）
+ * 尺寸按 375pt 屏换算：48rpx = 24px
+ * ============================================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #fff; color: #101010;
+  padding: 20px 16px 40px; width: 375px;
+}
+
+:root {
+  --c-primary: #3b90ff;
+  --t-1: #101010;
+  --t-4: #999999;
+  --icon--hero: 32px;   /* 64rpx */
+  --icon--md: 24px;     /* 48rpx */
+  --icon--sm: 16px;     /* 32rpx */
+  --icon--inline: 12px; /* 24rpx */
+}
+
+h2 { font-size: 14px; font-weight: 700; margin: 24px 0 10px; }
+h2:first-child { margin-top: 0; }
+.hint { font-size: 12px; color: #999; margin-bottom: 12px; line-height: 1.4; }
+
+/* ===== 底座：与 mp.wxss 一致 ===== */
+.icon {
+  display: inline-block;
+  width: var(--icon--md);
+  height: var(--icon--md);
+  flex-shrink: 0;
+  vertical-align: middle;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  -webkit-mask-size: 100% 100%;
+          mask-size: 100% 100%;
+}
+.icon--hero   { width: var(--icon--hero);   height: var(--icon--hero); }
+.icon--md     { width: var(--icon--md);     height: var(--icon--md); }
+.icon--sm     { width: var(--icon--sm);     height: var(--icon--sm); }
+.icon--inline { width: var(--icon--inline); height: var(--icon--inline); }
+
+.icon--main    { color: var(--t-1); }
+.icon--muted   { color: var(--t-4); }
+.icon--brand   { color: var(--c-primary); }
+.icon--inverse { color: #fff; }
+
+@keyframes icon-spin { to { transform: rotate(360deg); } }
+@keyframes icon-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.icon--spin    { animation: icon-spin 0.8s linear infinite; }
+.icon--breathe { animation: icon-breathe 1.6s ease-in-out infinite; }
+
+.icon-text { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ===== 图标本体（对照 refs/icons.md 第三节）=====
+   注意 data URI 里的 # 已编码成 %23，否则整条规则失效 */
+.icon-search {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E");
+}
+.icon-home {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 2 12h3v9h6v-6h2v6h6v-9h3z'/%3E%3C/svg%3E");
+}
+.icon-user {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z'/%3E%3C/svg%3E");
+}
+.icon-bell {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm7-6V11a7 7 0 0 0-6-6.9V3h-2v1.1A7 7 0 0 0 5 11v5l-2 2v1h18v-1z'/%3E%3C/svg%3E");
+}
+.icon-scan {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 3h6v2H5v4H3zm12 0h6v6h-2V5h-4zM3 15h2v4h4v2H3zm14 4h4v-4h2v6h-6z'/%3E%3C/svg%3E");
+}
+.icon-arrow {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l6 6-6 6' stroke='%23000' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+/* 故意写错的对照：把 # 直接写进 data URI（应渲染失败） */
+.icon-broken {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 2 22h20z' fill='#000'/></svg>");
+}
+
+.row { display: flex; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+.row:last-child { border-bottom: 0; }
+.cell { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.badge {
+  display: inline-block; padding: 2px 6px; font-size: 10px; line-height: 1.4;
+  border-radius: 4px; background: #f5f5f5; color: #666;
+}
+.dark { background: var(--c-primary); padding: 10px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; color: #fff; font-size: 14px; }
+.chip { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #f5f5f5; font-size: 12px; color: #666; }
+.grid2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center; }
+.grid2 > div { font-size: 10px; color: #999; }
+.grid2 .icon { display: block; margin: 0 auto 4px; }
+</style>
+</head>
+<body>
+
+<h2>1. 同一份 SVG，四种颜色</h2>
+<p class="hint">颜色全部来自 <code>background-color: currentColor</code>，图标本身不含色值。</p>
+<div class="row">
+  <div style="display:flex;gap:20px;align-items:center">
+    <span class="icon icon-search icon--main"></span>
+    <span class="icon icon-search icon--muted"></span>
+    <span class="icon icon-search icon--brand"></span>
+    <span style="background:#3b90ff;padding:6px;border-radius:6px;display:inline-block">
+      <span class="icon icon-search icon--inverse"></span>
+    </span>
+  </div>
+</div>
+<p class="hint" style="margin-top:8px">主文字 #101010 ／ 弱化 #999 ／ 品牌 #3B90FF ／ 反白（压在主色块上）</p>
+
+<h2>2. 尺寸四档</h2>
+<div class="grid2">
+  <div><span class="icon icon-home icon--hero icon--main"></span>hero<br>32px/64rpx</div>
+  <div><span class="icon icon-home icon--md icon--main"></span>md<br>24px/48rpx</div>
+  <div><span class="icon icon-home icon--sm icon--main"></span>sm<br>16px/32rpx</div>
+  <div><span class="icon icon-home icon--inline icon--main"></span>inline<br>12px/24rpx</div>
+</div>
+
+<h2>3. 图标 + 文字（间隙 4px/8rpx）</h2>
+<div class="row">
+  <span class="icon-text" style="font-size:14px">
+    <span class="icon icon--md icon--brand icon-scan"></span><span>扫一扫</span>
+  </span>
+  <span class="icon-text" style="font-size:14px;color:#999">
+    <span class="icon icon--sm icon-bell"></span><span>消息</span>
+  </span>
+  <span class="icon-text" style="font-size:12px;color:#999">
+    <span class="icon icon--inline icon-arrow"></span><span>查看全部</span>
+  </span>
+</div>
+
+<h2>4. 动画只能作用在容器上</h2>
+<p class="hint">loading 旋转 + 录音呼吸。svg 内部写动画在小程序里不执行。</p>
+<div class="row" style="gap:24px">
+  <span class="icon icon--md icon--brand icon-scan icon--spin"></span>
+  <span class="icon icon--md icon--muted icon-bell icon--breathe"></span>
+  <span class="chip">CSS animation 生效</span>
+</div>
+
+<h2>5. 编码对照（关键坑）</h2>
+<p class="hint">左边 data URI 里的 <code>#</code> 没编码，右边编码成 <code>%23</code>。两边 CSS 完全一样，但左边<b>渲染成空白</b>——这就是最常见的翻车点。</p>
+<div class="row" style="gap:24px">
+  <div style="text-align:center">
+    <span class="icon icon--md icon--main icon-broken"></span>
+    <div class="badge" style="margin-top:4px"># 未编码 → 空白</div>
+  </div>
+  <div style="text-align:center">
+    <span class="icon icon--md icon--main icon-arrow"></span>
+    <div class="badge" style="margin-top:4px">%23 已编码</div>
+  </div>
+</div>
+
+<h2>6. 反白场景（tabBar / 主色按钮）</h2>
+<div class="dark">
+  <span class="icon icon--sm icon-bell"></span>
+  <span>消息中心</span>
+  <span class="icon icon--sm icon-arrow" style="margin-left:auto"></span>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!-- ============================================================
+     dialog.wxml — 确认弹窗 / 底部操作层 / 轻提示
+
+     三者的分工别搞混：
+       确认弹窗 dialog  要用户做决定（删除确认、权限申请）
+       底部弹层 sheet   要用户从多个选项里挑一个
+       轻提示 toast     只反馈结果，不承载操作
+     ============================================================ -->
+
+<view class="page">
+  <view class="page-body mt-md">
+    <button class="btn btn--primary btn--block" bindtap="openDialog">删除确认</button>
+    <button class="btn btn--line btn--block mt-sm" bindtap="openSheet">选择操作</button>
+    <button class="btn btn--line btn--block mt-sm" bindtap="showToast">显示提示</button>
+  </view>
+
+  <!-- ---------- 1. 确认弹窗 ---------- -->
+  <block wx:if="{{ dialogVisible }}">
+    <view class="mask" bindtap="closeDialog"></view>
+    <view class="dialog">
+      <view class="dialog__title">确认删除</view>
+      <view class="dialog__body">删除后这条记录无法恢复，确定继续吗？</view>
+      <view class="dialog__actions">
+        <button class="btn btn--line" bindtap="closeDialog">取消</button>
+        <button class="btn btn--primary" bindtap="confirmDelete">删除</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- ---------- 2. 底部弹层 ---------- -->
+  <block wx:if="{{ sheetVisible }}">
+    <view class="mask" bindtap="closeSheet"></view>
+    <view class="sheet">
+      <view class="sheet__title">选择操作</view>
+      <view
+        class="sheet__item"
+        wx:for="{{ actions }}"
+        wx:key="key"
+        data-key="{{ item.key }}"
+        bindtap="onActionTap"
+      >
+        {{ item.label }}
+      </view>
+      <view class="sheet__item sheet__item--danger" bindtap="onDelete">删除</view>
+      <view class="sheet__item" bindtap="closeSheet">取消</view>
+    </view>
+  </block>
+
+  <!-- ---------- 3. 轻提示 ---------- -->
+  <view class="toast" wx:if="{{ toastVisible }}">{{ toastText }}</view>
+</view>
+
+<!--
+规范对照
+  遮罩     rgba(0,0,0,0.45)，不要更黑
+  弹窗宽   560rpx（750 屏宽的 3/4），圆角 32rpx
+  弹层圆角 顶部 40rpx，底部贴安全区
+  按钮     两个按钮等宽，取消在左、主操作在右（符合拇指习惯）
+  层级     view 盖不住 map/video/canvas，涉及原生组件时改 cover-view
+-->

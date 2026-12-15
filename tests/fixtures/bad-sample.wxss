@@ -1,0 +1,38 @@
+/* ============================================================
+ * bad-sample.wxss — 阴性对照样本（故意违规，禁止用于生产）
+ *
+ * 用途：验证 scripts/lint.py 真的能抓到问题。
+ * 如果审查器对这份文件仍然报「全部通过」，说明校验是假的。
+ *
+ * 期望结果：
+ *   off_grid            padding 17rpx / margin-left 13rpx
+ *   font_min            font-size 18rpx（低于硬下限 22）
+ *   forbid_gradient     linear-gradient 铺底
+ *   forbid_1rpx_border  border: 1rpx
+ *   shadow_max_alpha    阴影 0.5
+ *   hardcoded_color     #FF00AA 不在色板
+ *   radius_variants     16/20/28/36 四种圆角超限
+ * ============================================================ */
+
+.bad-card {
+  padding: 17rpx;
+  margin-left: 13rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(135deg, #6669ff, #832fff);
+  color: #ff00aa;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.5);
+}
+
+.bad-title {
+  font-size: 18rpx;
+  border-radius: 20rpx;
+  border: 1rpx solid #edeef4;
+}
+
+.bad-sub {
+  border-radius: 28rpx;
+}
+
+.bad-extra {
+  border-radius: 36rpx;
+}

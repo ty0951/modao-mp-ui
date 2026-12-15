@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+samples/**/*.png
+!samples/components/_放图说明.txt
